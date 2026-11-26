@@ -27,8 +27,10 @@ export const googleAuth = async (req,res) => {
         res.cookie("token", token, cookieOptions())
 
         // The browser also uses this token as a Bearer credential when
-        // cross-site cookies are unavailable or blocked.
-        return res.status(200).json({ user, token })
+        // cross-site cookies are unavailable or blocked. Keep the user fields
+        // at the response root for older clients during a rolling deployment.
+        const userData = user.toObject()
+        return res.status(200).json({ ...userData, user: userData, token })
 
 
 
