@@ -7,6 +7,9 @@
   "author": "",
   "type": "module",
   "main": "index.js",
+  "engines": {
+    "node": ">=22.3.0"
+  },
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js"

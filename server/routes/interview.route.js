@@ -1,6 +1,6 @@
 import express from "express"
 import isAuth from "../middlewares/isAuth.js"
-import { upload } from "../middlewares/multer.js"
+import { uploadResume } from "../middlewares/multer.js"
 import { analyzeResume, finishInterview, generateQuestion, getInterviewReport, getMyInterviews, submitAnswer } from "../controllers/interview.controller.js"
 
 
@@ -8,7 +8,7 @@ import { analyzeResume, finishInterview, generateQuestion, getInterviewReport, g
 
 const interviewRouter = express.Router()
 
-interviewRouter.post("/resume",isAuth,upload.single("resume"),analyzeResume)
+interviewRouter.post("/resume", isAuth, uploadResume, analyzeResume)
 interviewRouter.post("/generate-questions",isAuth,generateQuestion)
 interviewRouter.post("/submit-answer",isAuth,submitAnswer)
 interviewRouter.post("/finish",isAuth,finishInterview)

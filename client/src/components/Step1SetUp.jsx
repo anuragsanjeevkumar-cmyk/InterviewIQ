@@ -25,11 +25,13 @@ function Step1SetUp({ onStart }) {
     const [resumeText, setResumeText] = useState("");
     const [analysisDone, setAnalysisDone] = useState(false);
     const [analyzing, setAnalyzing] = useState(false);
+    const [uploadError, setUploadError] = useState("");
 
 
     const handleUploadResume = async () => {
         if (!resumeFile || analyzing) return;
         setAnalyzing(true)
+        setUploadError("")
 
         const formdata = new FormData()
         formdata.append("resume", resumeFile)
@@ -49,7 +51,7 @@ function Step1SetUp({ onStart }) {
             setAnalyzing(false);
 
         } catch (error) {
-            console.log(error)
+            setUploadError(error.response?.data?.message || "Resume upload failed. Please try again.")
             setAnalyzing(false);
         }
     }
@@ -185,7 +187,17 @@ function Step1SetUp({ onStart }) {
                                     accept="application/pdf"
                                     id="resumeUpload"
                                     className='hidden'
-                                    onChange={(e) => setResumeFile(e.target.files[0])} />
+                                    onChange={(e) => {
+                                        const file = e.target.files?.[0] || null;
+                                        setUploadError("");
+                                        if (file && file.size > 5 * 1024 * 1024) {
+                                            setResumeFile(null);
+                                            setUploadError("Resume must be 5 MB or smaller.");
+                                            e.target.value = "";
+                                            return;
+                                        }
+                                        setResumeFile(file);
+                                    }} />
 
                                 <p className='text-gray-600 font-medium'>
                                     {resumeFile ? resumeFile.name : "Click to upload resume (Optional)"}
@@ -198,13 +210,17 @@ function Step1SetUp({ onStart }) {
                                             e.stopPropagation();
                                             handleUploadResume()
                                         }}
-
+                                        disabled={analyzing}
                                         className='mt-4 bg-gray-900 text-white px-5 py-2 rounded-lg hover:bg-gray-800 transition'>
                                         {analyzing ? "Analyzing..." : "Analyze Resume"}
 
 
 
                                     </motion.button>)}
+
+                                {uploadError && (
+                                    <p role="alert" className="mt-3 text-sm text-red-600">{uploadError}</p>
+                                )}
 
                             </motion.div>
 
