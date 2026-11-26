@@ -26,7 +26,9 @@ export const googleAuth = async (req,res) => {
         let token = await genToken(user._id)
         res.cookie("token", token, cookieOptions())
 
-        return res.status(200).json(user)
+        // The browser also uses this token as a Bearer credential when
+        // cross-site cookies are unavailable or blocked.
+        return res.status(200).json({ user, token })
 
 
 

@@ -13,10 +13,23 @@ import InterviewReport from './pages/InterviewReport'
 
 export const ServerUrl = "https://interviewiq-backend-xjp1.onrender.com"
 
+// Restore the session credential before any component makes an API request.
+if (typeof window !== "undefined") {
+  const sessionToken = window.sessionStorage.getItem("interviewiq-session-token")
+  if (sessionToken) {
+    axios.defaults.headers.common.Authorization = `Bearer ${sessionToken}`
+  }
+}
+
 function App() {
 
   const dispatch = useDispatch()
   useEffect(()=>{
+    if (!window.sessionStorage.getItem("interviewiq-session-token")) {
+      dispatch(setUserData(null))
+      return
+    }
+
     const getUser = async () => {
       try {
         const result = await axios.get(ServerUrl + "/api/user/current-user", {withCredentials:true})

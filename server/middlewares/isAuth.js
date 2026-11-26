@@ -3,7 +3,11 @@ import jwt from "jsonwebtoken"
 
 const isAuth = async (req,res,next) => {
     try {
-        const token = req.cookies?.token
+        const authorization = req.headers.authorization
+        const bearerToken = authorization?.startsWith("Bearer ")
+            ? authorization.slice(7).trim()
+            : null
+        const token = bearerToken || req.cookies?.token
 
         if(!token){
             return res.status(401).json({message:"Authentication required. Please sign in again."})
